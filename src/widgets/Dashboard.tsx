@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { Download, Store, TrendingDown, TrendingUp } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -5,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -157,16 +159,16 @@ export function Dashboard() {
         {/* Charts row */}
         <div className="grid gap-6 lg:grid-cols-3">
           <Card className="lg:col-span-2">
-            <CardHeader className="flex-row items-start justify-between">
-              <div className="space-y-1">
-                <CardTitle>Sales Trend</CardTitle>
-                <CardDescription>
-                  Revenue performance across the last 30 days
-                </CardDescription>
-              </div>
-              <Button variant="outline" size="sm">
-                Last 30 Days
-              </Button>
+            <CardHeader>
+              <CardTitle>Sales Trend</CardTitle>
+              <CardDescription>
+                Revenue performance across the last 30 days
+              </CardDescription>
+              <CardAction className="self-center">
+                <Button variant="outline" size="sm">
+                  Last 30 Days
+                </Button>
+              </CardAction>
             </CardHeader>
             <CardContent>
               <SalesTrendChart />
@@ -199,11 +201,13 @@ export function Dashboard() {
         {/* Orders + help row */}
         <div className="grid gap-6 lg:grid-cols-3">
           <Card className="lg:col-span-2">
-            <CardHeader className="flex-row items-center justify-between">
+            <CardHeader className="items-center">
               <CardTitle>Recent Orders</CardTitle>
-              <Button variant="link" size="sm" className="text-indigo-600">
-                View All
-              </Button>
+              <CardAction className="self-center">
+                <Button asChild variant="link" size="sm" className="text-indigo-600">
+                  <Link href="/product-sales">View All</Link>
+                </Button>
+              </CardAction>
             </CardHeader>
             <CardContent>
               <Table>

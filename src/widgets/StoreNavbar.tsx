@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input"
 const links = [
   { label: "Shop", href: "/shop" },
   { label: "Categories", href: "/categories" },
-  { label: "Deals", href: "#" },
+  { label: "Dashboard", href: "/dashboard" },
 ]
 
 export function StoreNavbar() {
