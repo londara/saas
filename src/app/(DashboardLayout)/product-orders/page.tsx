@@ -13,6 +13,7 @@ import {
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { orders, statusStyle, orderTotals, money } from "@/lib/orders"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -74,71 +75,6 @@ const toneClass = {
   up: "text-emerald-600",
   down: "text-rose-600",
   muted: "text-muted-foreground",
-}
-
-type OrderStatus = "Pending" | "Shipped" | "Delivered"
-
-const orders: {
-  id: string
-  customer: string
-  initials: string
-  avatarClass: string
-  date: string
-  amount: string
-  method: string
-  status: OrderStatus
-  action: string
-}[] = [
-  {
-    id: "#ORD-9421",
-    customer: "Jane Doe",
-    initials: "JD",
-    avatarClass: "bg-violet-100 text-violet-700",
-    date: "Oct 24, 2023",
-    amount: "$429.50",
-    method: "Visa •••• 4242",
-    status: "Pending",
-    action: "View Details",
-  },
-  {
-    id: "#ORD-9420",
-    customer: "Marcus Smith",
-    initials: "MS",
-    avatarClass: "bg-indigo-100 text-indigo-700",
-    date: "Oct 23, 2023",
-    amount: "$1,204.00",
-    method: "PayPal (msmith@email.com)",
-    status: "Shipped",
-    action: "Track Parcel",
-  },
-  {
-    id: "#ORD-9419",
-    customer: "Anita Lee",
-    initials: "AL",
-    avatarClass: "bg-orange-100 text-orange-700",
-    date: "Oct 23, 2023",
-    amount: "$89.99",
-    method: "Apple Pay",
-    status: "Delivered",
-    action: "View Invoice",
-  },
-  {
-    id: "#ORD-9418",
-    customer: "Gregory King",
-    initials: "GK",
-    avatarClass: "bg-slate-200 text-slate-700",
-    date: "Oct 22, 2023",
-    amount: "$212.45",
-    method: "Mastercard •••• 9876",
-    status: "Delivered",
-    action: "View Invoice",
-  },
-]
-
-const statusStyle: Record<OrderStatus, string> = {
-  Pending: "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400",
-  Shipped: "bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-400",
-  Delivered: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400",
 }
 
 const paymentBreakdown = [
@@ -244,6 +180,7 @@ export default function ProductOrdersPage() {
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead className="pl-6">Order ID</TableHead>
+                  <TableHead>Supplier ID</TableHead>
                   <TableHead>Customer Name</TableHead>
                   <TableHead>Date</TableHead>
                   <TableHead>Amount</TableHead>
@@ -258,6 +195,9 @@ export default function ProductOrdersPage() {
                     <TableCell className="pl-6 font-medium text-indigo-600">
                       {order.id}
                     </TableCell>
+                    <TableCell className="font-medium text-muted-foreground">
+                      {order.supplierId}
+                    </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2.5">
                         <Avatar size="sm">
@@ -271,7 +211,9 @@ export default function ProductOrdersPage() {
                     <TableCell className="text-muted-foreground">
                       {order.date}
                     </TableCell>
-                    <TableCell className="font-medium">{order.amount}</TableCell>
+                    <TableCell className="font-medium">
+                      {money(orderTotals(order).total)}
+                    </TableCell>
                     <TableCell className="text-muted-foreground">
                       {order.method}
                     </TableCell>
@@ -282,11 +224,14 @@ export default function ProductOrdersPage() {
                     </TableCell>
                     <TableCell className="pr-6">
                       <Button
+                        asChild
                         variant="link"
                         size="sm"
                         className="h-auto px-0 text-indigo-600"
                       >
-                        {order.action}
+                        <Link href={`/product-orders/${order.slug}`}>
+                          {order.action}
+                        </Link>
                       </Button>
                     </TableCell>
                   </TableRow>

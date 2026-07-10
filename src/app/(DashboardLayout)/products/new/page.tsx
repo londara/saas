@@ -1,12 +1,16 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
 import {
   Boxes,
   ChevronRight,
   Image as ImageIcon,
   Info,
+  ListChecks,
+  Plus,
   Tag,
+  Trash2,
   Upload,
 } from "lucide-react"
 
@@ -25,7 +29,31 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 
+const SIZES = ["S", "M", "L", "XL", "XXL", "XXXL"]
+
 export default function AddProductPage() {
+  const [sizes, setSizes] = useState<string[]>(["M", "L"])
+  const [specs, setSpecs] = useState([
+    { label: "", value: "" },
+  ])
+
+  const toggleSize = (size: string) =>
+    setSizes((prev) =>
+      prev.includes(size) ? prev.filter((s) => s !== size) : [...prev, size]
+    )
+
+  const updateSpec = (index: number, field: "label" | "value", value: string) =>
+    setSpecs((prev) =>
+      prev.map((spec, i) => (i === index ? { ...spec, [field]: value } : spec))
+    )
+
+  const addSpec = () => setSpecs((prev) => [...prev, { label: "", value: "" }])
+
+  const removeSpec = (index: number) =>
+    setSpecs((prev) =>
+      prev.length === 1 ? prev : prev.filter((_, i) => i !== index)
+    )
+
   return (
     <main className="flex-1 space-y-6 p-6">
       {/* Breadcrumb + header */}
@@ -127,6 +155,87 @@ export default function AddProductPage() {
                 Customers won&apos;t see the cost per item. This is for margin
                 tracking.
               </p>
+            </CardContent>
+          </Card>
+
+          {/* Product Specifications */}
+          <Card>
+            <SectionCardHeader
+              icon={ListChecks}
+              iconClass="bg-indigo-100 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400"
+              title="Product Specifications"
+            />
+            <CardContent className="space-y-5">
+              {/* Available sizes */}
+              <div className="space-y-2">
+                <Label>Available Sizes</Label>
+                <div className="flex flex-wrap gap-2">
+                  {SIZES.map((size) => {
+                    const active = sizes.includes(size)
+                    return (
+                      <button
+                        key={size}
+                        type="button"
+                        onClick={() => toggleSize(size)}
+                        aria-pressed={active}
+                        className={
+                          "flex h-9 min-w-11 items-center justify-center rounded-md border px-3 text-sm font-medium transition-colors " +
+                          (active
+                            ? "border-indigo-600 bg-indigo-600 text-white"
+                            : "border-border text-muted-foreground hover:bg-muted")
+                        }
+                      >
+                        {size}
+                      </button>
+                    )
+                  })}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {sizes.length
+                    ? `Selected: ${sizes.join(", ")}`
+                    : "No sizes selected."}
+                </p>
+              </div>
+
+              {/* Specification rows */}
+              <div className="space-y-2">
+                <Label>Specifications</Label>
+                <div className="space-y-2">
+                  {specs.map((spec, i) => (
+                    <div key={i} className="flex items-center gap-2">
+                      <Input
+                        placeholder="Specification (e.g. Material)"
+                        value={spec.label}
+                        onChange={(e) => updateSpec(i, "label", e.target.value)}
+                      />
+                      <Input
+                        placeholder="Value (e.g. Aluminum)"
+                        value={spec.value}
+                        onChange={(e) => updateSpec(i, "value", e.target.value)}
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Remove specification"
+                        onClick={() => removeSpec(i)}
+                        disabled={specs.length === 1}
+                      >
+                        <Trash2 className="size-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={addSpec}
+                >
+                  <Plus className="size-4" />
+                  Add Specification
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </div>

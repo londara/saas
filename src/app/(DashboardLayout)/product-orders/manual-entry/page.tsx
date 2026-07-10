@@ -7,8 +7,10 @@ import {
   CreditCard,
   Minus,
   Package,
+  Pencil,
   Plus,
   ShoppingCart,
+  Trash2,
   Truck,
   UserRound,
 } from "lucide-react"
@@ -42,6 +44,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import {
+  ProductDialog,
+  type NewProduct,
+} from "@/components/dashboard/product-dialog"
 
 const SHIPPING_FEE = 12.5
 const TAX_RATE = 0.08
@@ -78,6 +84,28 @@ export default function ManualOrderEntryPage() {
         it.sku === sku ? { ...it, qty: Math.max(1, it.qty + delta) } : it
       )
     )
+
+  const addItem = (product: NewProduct) =>
+    setItems((prev) => [
+      ...prev,
+      {
+        ...product,
+        sku: product.sku || `ITEM-${prev.length + 1}`,
+        supplier: product.supplier || "—",
+      },
+    ])
+
+  const updateItem = (originalSku: string, product: NewProduct) =>
+    setItems((prev) =>
+      prev.map((it) =>
+        it.sku === originalSku
+          ? { ...product, sku: product.sku || originalSku, supplier: product.supplier || "—" }
+          : it
+      )
+    )
+
+  const removeItem = (sku: string) =>
+    setItems((prev) => prev.filter((it) => it.sku !== sku))
 
   const itemCount = items.reduce((sum, it) => sum + it.qty, 0)
   const subtotal = items.reduce((sum, it) => sum + it.price * it.qty, 0)
@@ -155,14 +183,18 @@ export default function ManualOrderEntryPage() {
               iconClass="bg-orange-100 text-orange-600 dark:bg-orange-500/15 dark:text-orange-400"
               title="Order Items"
               action={
-                <Button
-                  size="sm"
-                  className="bg-indigo-600 text-white hover:bg-indigo-600/90"
-                  onClick={() => alert("Add product")}
-                >
-                  <Plus className="size-4" />
-                  Add Product
-                </Button>
+                <ProductDialog
+                  onSubmit={addItem}
+                  trigger={
+                    <Button
+                      size="sm"
+                      className="bg-indigo-600 text-white hover:bg-indigo-600/90"
+                    >
+                      <Plus className="size-4" />
+                      Add Product
+                    </Button>
+                  }
+                />
               }
             />
             <CardContent className="px-0">
@@ -174,7 +206,8 @@ export default function ManualOrderEntryPage() {
                     <TableHead>Supplier</TableHead>
                     <TableHead className="text-right">Price</TableHead>
                     <TableHead className="text-center">Quantity</TableHead>
-                    <TableHead className="pr-6 text-right">Total</TableHead>
+                    <TableHead className="text-right">Total</TableHead>
+                    <TableHead className="pr-6 text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -218,8 +251,37 @@ export default function ManualOrderEntryPage() {
                           </Button>
                         </div>
                       </TableCell>
-                      <TableCell className="pr-6 text-right font-semibold">
+                      <TableCell className="text-right font-semibold">
                         {money(it.price * it.qty)}
+                      </TableCell>
+                      <TableCell className="pr-6">
+                        <div className="flex items-center justify-end gap-1">
+                          <ProductDialog
+                            title="Edit Product"
+                            description="Update this line item."
+                            submitLabel="Save Changes"
+                            initial={it}
+                            onSubmit={(product) => updateItem(it.sku, product)}
+                            trigger={
+                              <Button
+                                variant="ghost"
+                                size="icon-sm"
+                                aria-label={`Edit ${it.name}`}
+                              >
+                                <Pencil className="size-4" />
+                              </Button>
+                            }
+                          />
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={`Remove ${it.name}`}
+                            className="text-rose-600 hover:text-rose-700"
+                            onClick={() => removeItem(it.sku)}
+                          >
+                            <Trash2 className="size-4" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
